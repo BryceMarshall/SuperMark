@@ -70,8 +70,11 @@ class MarkdownPage:
         return output
 
 class MarkdownFile:
-    def __init__(self, pages):
-        self.pages = pages
+    def __init__(self, pages=None):
+        self.pages = pages or []
+
+    def add_page(self, page):
+        self.pages.append(page)
 
     def build_frontmatter(self):
         return str(reduce(lambda acc, curr: acc.update(curr), [p.frontmatter for p in self.pages]))
