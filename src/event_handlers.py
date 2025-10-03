@@ -5,7 +5,7 @@ from watchdog.events import RegexMatchingEventHandler, FileCreatedEvent, DirMove
     FileSystemEventHandler
 
 from log import logger
-from src.conversion import MarkdownConverter, merge_md, MarginEnabledMarkdownConverter, MarginGridNotebook
+from src.conversion import merge_md, MarginGridNotebook
 
 
 class NoteEventHandler(RegexMatchingEventHandler):
@@ -13,7 +13,7 @@ class NoteEventHandler(RegexMatchingEventHandler):
         super().__init__(regexes=[".*\\.note$"], ignore_regexes=[".syncthing.*"])
 
     def on_created(self, event: FileCreatedEvent) -> None:
-        pass ## Syncthing does not create files
+        pass  ## Syncthing does not create files
 
     def on_moved(self, event: DirMovedEvent | FileMovedEvent) -> None:
         logger.debug("Moved note file")
@@ -23,7 +23,7 @@ class NoteEventHandler(RegexMatchingEventHandler):
         converter = MarginGridNotebook(load_notebook(event.dest_path))
         output = converter.process_pages()
 
-        merge_md(output, Path(event.dest_path))
+        merge_md(str(output), Path(event.dest_path))
 
 
 class MarkEventHandler(RegexMatchingEventHandler):

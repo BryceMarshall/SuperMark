@@ -2,10 +2,7 @@ import sys
 import logging
 
 from watchdog.observers import Observer
-# import supernotelib as sn
-from supernotelib import Notebook
 
-from src.conversion import RecognizedText, bytes_to_json
 from log import logger
 from src.event_handlers import NoteEventHandler
 

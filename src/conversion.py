@@ -60,7 +60,7 @@ class MarginGridNotebook:
                     else:
                         cmd_dict[current].append(next_content)
 
-            md_lines = [MarkdownLine(k.elem.value, [vs.value for vs in v]) for k,v in cmd_dict.items()]
+            md_lines = [MarkdownLine(k.elem.value, [vs.elem.value for vs in v]) for k,v in cmd_dict.items()]
             md_page.lines = md_lines
             md_file.add_page(md_page)
 

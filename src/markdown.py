@@ -6,8 +6,7 @@ class Frontmatter(dict):
         frontmatter = "\n".join((f"{k}: {v}" for k, v in self.items()))
         return f'''---
 {frontmatter}
----
-'''
+---'''
 
 class MarkdownLine:
     command_char_map = {
@@ -49,7 +48,10 @@ class MarkdownTitle:
         self.elements = [MarkdownElement(e) for e in elements]
 
     def __str__(self):
-        return "# " + " ".join(self.elements)
+        return "\n# " + " ".join(self.elements)
+
+    def __radd__(self, other):
+        return other + str(self)
 
 class MarkdownPage:
     def __init__(self, title=MarkdownTitle(["Placeholder"]), frontmatter=None, lines=None):
@@ -63,10 +65,10 @@ class MarkdownPage:
             self.lines.extend(lines)
 
     def __str__(self):
-        output = "\n"
-        output += "# " + self.title
+        output = ""
+        output += self.title
         for command in self.lines:
-            output += str(command)
+            output += "\n" + str(command)
         return output
 
 class MarkdownFile:
@@ -77,10 +79,10 @@ class MarkdownFile:
         self.pages.append(page)
 
     def build_frontmatter(self):
-        return str(reduce(lambda acc, curr: acc.update(curr), [p.frontmatter for p in self.pages]))
+        return str(reduce(lambda acc, curr: acc.update(curr), [p.frontmatter for p in self.pages if p.frontmatter], Frontmatter()))
 
     def __str__(self):
         output = self.build_frontmatter()
         for page in self.pages:
-            output += str(page)
+            output += "\n" + str(page)
         return output
