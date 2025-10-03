@@ -2,6 +2,11 @@ from functools import reduce
 
 
 class Frontmatter(dict):
+    def __or__(self, other):
+        for k, v in other.items():
+            self[k] = v
+        return self
+
     def __str__(self):
         frontmatter = "\n".join((f"{k}: {v}" for k, v in self.items()))
         return f'''---
@@ -48,7 +53,7 @@ class MarkdownTitle:
         self.elements = [MarkdownElement(e) for e in elements]
 
     def __str__(self):
-        return "\n# " + " ".join(self.elements)
+        return "# " + " ".join(self.elements)
 
     def __radd__(self, other):
         return other + str(self)
@@ -66,7 +71,7 @@ class MarkdownPage:
 
     def __str__(self):
         output = ""
-        output += self.title
+        output += "\n" + self.title + "\n"
         for command in self.lines:
             output += "\n" + str(command)
         return output
@@ -79,7 +84,8 @@ class MarkdownFile:
         self.pages.append(page)
 
     def build_frontmatter(self):
-        return str(reduce(lambda acc, curr: acc.update(curr), [p.frontmatter for p in self.pages if p.frontmatter], Frontmatter()))
+        fm = reduce(lambda acc, curr: acc | curr, [p.frontmatter for p in self.pages if p.frontmatter], Frontmatter())
+        return str(fm)
 
     def __str__(self):
         output = self.build_frontmatter()

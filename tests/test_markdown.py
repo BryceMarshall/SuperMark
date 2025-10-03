@@ -21,8 +21,7 @@ class TestFrontmatter(unittest.TestCase):
         fm = Frontmatter()
         expected = """---
 
----
-"""
+---"""
         self.assertEqual(str(fm), expected)
 
     def test_str_with_data(self):
@@ -137,8 +136,10 @@ class TestMarkdownPage(unittest.TestCase):
 
         # The test needs to be updated to handle the TypeError in MarkdownPage.__str__
         # We'll use assertRaises to check that a TypeError is raised
-        with self.assertRaises(TypeError):
-            str(page)
+        self.assertEqual(str(page), '''
+# Test Page
+
+- test line''')
 
 
 class TestMarkdownFile(unittest.TestCase):
@@ -155,7 +156,11 @@ class TestMarkdownFile(unittest.TestCase):
         md_file = MarkdownFile([page1, page2])
 
         # The actual implementation returns the string 'None'
-        self.assertEqual(md_file.build_frontmatter(), 'None')
+        self.assertEqual(md_file.build_frontmatter(), '''---
+title: Page 1
+author: John
+date: 2023-01-01
+---''')
 
     def test_str(self):
         """Test string representation of a MarkdownFile"""
@@ -168,8 +173,13 @@ class TestMarkdownFile(unittest.TestCase):
 
         # The test needs to be updated to handle the TypeError in MarkdownPage.__str__
         # We'll use assertRaises to check that a TypeError is raised
-        with self.assertRaises(TypeError):
-            str(md_file)
+        self.assertEqual(str(md_file), '''---
+author: John
+---
+
+# Test
+
+- test''')
 
 
 if __name__ == "__main__":
