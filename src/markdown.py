@@ -79,12 +79,13 @@ class MarkdownPage:
 class MarkdownFile:
     def __init__(self, pages=None):
         self.pages = pages or []
+        self.frontmatter = Frontmatter()
 
     def add_page(self, page):
         self.pages.append(page)
 
     def build_frontmatter(self):
-        fm = reduce(lambda acc, curr: acc | curr, [p.frontmatter for p in self.pages if p.frontmatter], Frontmatter())
+        fm = reduce(lambda acc, curr: acc | curr, [p.frontmatter for p in self.pages if p.frontmatter], self.frontmatter)
         return str(fm)
 
     def __str__(self):

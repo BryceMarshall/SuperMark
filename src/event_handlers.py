@@ -6,11 +6,28 @@ from watchdog.events import RegexMatchingEventHandler, FileCreatedEvent, DirMove
 
 from log import logger
 from src.conversion import merge_md, MarginGridNotebook
+from src.markdown import MarkdownFile
+
+
+class TwoWaySyncHandler(RegexMatchingEventHandler):
+    def __init__(self):
+        super().__init__(regexes=[".*\\.note$"], ignore_regexes=[".syncthing.*"])
+
+    def on_moved(self, event: DirMovedEvent | FileMovedEvent) -> None:
+        logger.debug("New Handler here")
+        logger.debug(event.src_path)
+        logger.debug(event.dest_path)
+        notebook: Notebook = load_notebook(event.dest_path)  # load the notebook
+        TwoWaySyncNotebook(notebook)
+        # converter = MarginGridNotebook(load_notebook(event.dest_path))
+        # markdown_file : MarkdownFile = converter.process_pages()
+        # markdown_file.frontmatter["_note"] = f"\"[[{Path(event.dest_path).name}]]\""
+        # merge_md(str(markdown_file), Path(event.dest_path))
 
 
 class NoteEventHandler(RegexMatchingEventHandler):
     def __init__(self):
-        super().__init__(regexes=[".*\\.note$"], ignore_regexes=[".syncthing.*"])
+        super().__init__(regexes=[".*\\.note$"], ignore_regexes=[".syncthing.*", ".*/dev/.*"])
 
     def on_created(self, event: FileCreatedEvent) -> None:
         pass  ## Syncthing does not create files
@@ -21,9 +38,11 @@ class NoteEventHandler(RegexMatchingEventHandler):
         logger.debug(event.dest_path)
         notebook: Notebook = load_notebook(event.dest_path)  # load the notebook
         converter = MarginGridNotebook(load_notebook(event.dest_path))
-        output = converter.process_pages()
+        markdown_file : MarkdownFile = converter.process_pages()
+        markdown_file.frontmatter["_note"] = f"\"[[{Path(event.dest_path).name}]]\""
 
-        merge_md(str(output), Path(event.dest_path))
+
+        merge_md(str(markdown_file), Path(event.dest_path))
 
 
 class MarkEventHandler(RegexMatchingEventHandler):

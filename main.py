@@ -4,7 +4,8 @@ import logging
 from watchdog.observers import Observer
 
 from log import logger
-from src.event_handlers import NoteEventHandler
+from src.event_handlers import NoteEventHandler, TwoWaySyncHandler
+
 
 #
 # def summarize(notebook : Notebook):
@@ -38,6 +39,8 @@ def main():
     path = sys.argv[1] if len(sys.argv) > 1 else '/Users/bryce/Obsidian/Supernote/sn/Note'
     observer = Observer()
     observer.schedule(NoteEventHandler(), path, recursive=True)
+    observer.schedule(TwoWaySyncHandler(), path + "/dev", recursive=True)
+
     observer.start()
     try:
         logger.debug("Starting watchdog loop")
